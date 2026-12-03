@@ -26,7 +26,7 @@ from scripts.reusables import get_random_string
     "term",
     [
         "Flagfox",
-        "Video DownloadHelper",
+        "Video Download Helper",
         "Adblock Plus",
         "Tree Style Tab",
         "Two little birds",
