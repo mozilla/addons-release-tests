@@ -176,6 +176,9 @@ def firefox_options(firefox_options, base_url, variables):
         # on `accounts.firefox.com` because the addon's listener is silently
         # skipped on restricted domains.
         firefox_options.set_preference("extensions.webextensions.restrictedDomains", "")
+        # Since Firefox 164, accounts.firefox.com is blocked by a separate
+        # "fxa" extension guard rather than restrictedDomains; clear it too.
+        firefox_options.set_preference("extensions.guards.fxa", "")
         firefox_options.set_preference(
             "extensions.getAddons.discovery.api_url",
             variables["extensions_getAddons_discovery_api_url"],
@@ -216,6 +219,9 @@ def firefox_options(firefox_options, base_url, variables):
         # on `accounts.firefox.com` because the addon's listener is silently
         # skipped on restricted domains.
         firefox_options.set_preference("extensions.webextensions.restrictedDomains", "")
+        # Since Firefox 164, accounts.firefox.com is blocked by a separate
+        # "fxa" extension guard rather than restrictedDomains; clear it too.
+        firefox_options.set_preference("extensions.guards.fxa", "")
         firefox_options.set_preference(
             "extensions.getAddons.discovery.api_url",
             variables["extensions_getAddons_discovery_api_url"],
