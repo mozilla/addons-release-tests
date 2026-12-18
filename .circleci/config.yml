@@ -691,7 +691,7 @@ workflows:
     when:
       and:
         - not:
-            equal: [ scheduled_pipeline, << pipeline.trigger_source >> ]
+            equal: [ schedule, << pipeline.trigger.type >> ]
         - not:
             matches:
               pattern: "^dependabot/.*"
@@ -716,7 +716,7 @@ workflows:
   api_serial_tests_scheduled:
     when:
       and:
-        - equal: [ scheduled_pipeline, << pipeline.trigger_source >> ]
+        - equal: [ schedule, << pipeline.trigger.type >> ]
         - equal: [ "api_serial_tests_scheduled", << pipeline.schedule.name >> ]
     jobs:
       - api_edit_tests
@@ -733,7 +733,7 @@ workflows:
   scheduled_webext_release_stage_run:
     when:
       and:
-        - equal: [ scheduled_pipeline, << pipeline.trigger_source >> ]
+        - equal: [ schedule, << pipeline.trigger.type >> ]
         - equal: [ "scheduled_webext_release_stage_run", << pipeline.schedule.name >> ]
     jobs:
       - webext_release_stage_run
@@ -742,7 +742,7 @@ workflows:
   scheduled_coverage_run:
     when:
       and:
-        - equal: [ scheduled_pipeline, << pipeline.trigger_source >> ]
+        - equal: [ schedule, << pipeline.trigger.type >> ]
         - equal: [ "scheduled_coverage_run", << pipeline.schedule.name >> ]
     jobs:
       - coverage_devhub_tests
@@ -751,15 +751,15 @@ workflows:
   scheduled_reviewer_tools_run:
     when:
       and:
-        - equal: [ scheduled_pipeline, << pipeline.trigger_source >> ]
-        - equal: [ "scheduled_reviewer_tools_run", << pipeline.schedule.name >> ]
+        - equal: [ schedule, << pipeline.trigger.type >> ]
+        - equal: [ "scheduled_test_reviewer_run", << pipeline.schedule.name >> ] # TEMP TEST RENAME - revert to scheduled_reviewer_tools_run
     jobs:
       - reviewer_tools_tests
         # scheduled in CircleCI Project settings to run each Wednesdays at 05:00 UTC
   scheduled_stage_release_run:
     when:
       and:
-        - equal: [ scheduled_pipeline, << pipeline.trigger_source >> ]
+        - equal: [ schedule, << pipeline.trigger.type >> ]
         - equal: [ "scheduled_stage_release_run", << pipeline.schedule.name >> ]
     jobs:
       - collections_serial_tests
@@ -773,8 +773,8 @@ workflows:
   scheduled_prod_sanity_run:
     when:
       and:
-        - equal: [ scheduled_pipeline, << pipeline.trigger_source >> ]
-        - equal: [ "scheduled_prod_sanity_run", << pipeline.schedule.name >> ]
+        - equal: [ schedule, << pipeline.trigger.type >> ]
+        - equal: [ "scheduled_test_sanity_run", << pipeline.schedule.name >> ] # TEMP TEST RENAME - revert to scheduled_prod_sanity_run
     jobs:
       # this job needs to be Approved in the CircleCI app in order to trigger the next job runs
       # once all the push duty tasks have been completed by AMO ops
@@ -790,7 +790,7 @@ workflows:
   scheduled_dev_regression_tests:
     when:
       and:
-        - equal: [ scheduled_pipeline, << pipeline.trigger_source >> ]
+        - equal: [ schedule, << pipeline.trigger.type >> ]
         - equal: [ "scheduled_dev_regression_tests", << pipeline.schedule.name >> ]
     jobs:
       - frontend_dev_parallel_tests
