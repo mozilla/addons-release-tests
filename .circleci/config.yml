@@ -774,7 +774,7 @@ workflows:
     when:
       and:
         - equal: [ schedule, << pipeline.trigger.type >> ]
-        - equal: [ "scheduled_test_sanity_run", << pipeline.schedule.name >> ] # TEMP TEST RENAME - revert to scheduled_prod_sanity_run
+        - equal: [ "scheduled_test_sanity_v2", << pipeline.schedule.name >> ] # TEMP TEST RENAME - revert to scheduled_prod_sanity_run
     jobs:
       # this job needs to be Approved in the CircleCI app in order to trigger the next job runs
       # once all the push duty tasks have been completed by AMO ops
