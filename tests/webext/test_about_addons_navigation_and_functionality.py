@@ -10,7 +10,12 @@ from selenium.webdriver.support.wait import WebDriverWait
 
 from pages.desktop.about_addons import AboutAddons
 from pages.desktop.toolbar.toolbar import Toolbar
-from scripts.kbd import primary_modifier, send_chord_in_chrome
+from scripts.kbd import (
+    chrome_key_chord,
+    describe_chord,
+    primary_modifier,
+    send_chord_in_chrome,
+)
 from scripts.shadow_dom import shadow_query
 from scripts.addon_install import accept_popup_notification
 
@@ -365,23 +370,26 @@ def test_suite_toolbar_manage_back_button(
 def test_suite_keyboard_open_addons_install_uninstall(
     selenium, base_url, firefox, firefox_notifications, wait
 ):
-    """Open about:addons by sending the Ctrl+Shift+A keyboard chord, then
+    """Open about:addons with the Add-ons Manager keyboard shortcut, then
     perform an install + uninstall cycle for an extension and a theme through
     the Recommendations pane (the spec calls these "install and uninstall an
     extension and a theme")."""
-    # Step 1 — open about:addons by sending the OS-aware Add-ons Manager
-    # chord: Cmd+Shift+A on macOS, Ctrl+Shift+A on Windows / Linux. The
-    # chord is sent from chrome context so it reaches Firefox's command
-    # system.
+    # Step 1 — open about:addons with the Add-ons Manager shortcut. The spec
+    # (and Firefox until Nightly ~164) says Ctrl/Cmd+Shift+A; that chord now
+    # opens "Search tabs", and the Add-ons shortcut moved to Cmd+Shift+E on
+    # macOS / Ctrl+Shift+F on Windows and Linux. Read the live binding of
+    # <key id="key_openAddons"> rather than hard-coding a letter. The chord is
+    # sent from chrome context so it reaches Firefox's command system.
     selenium.get(f"{base_url}/")
-    initial = list(selenium.window_handles)
-    send_chord_in_chrome(selenium, [primary_modifier(), Keys.SHIFT], "a")
+    modifiers, key = chrome_key_chord(selenium, "key_openAddons")
+    chord = describe_chord(modifiers, key)
+    send_chord_in_chrome(selenium, modifiers, key)
     WebDriverWait(selenium, 10).until(
         lambda d: any(
             "about:addons" in (d.switch_to.window(h) or d.current_url)
             for h in d.window_handles
         ),
-        message="Cmd/Ctrl+Shift+A did not open about:addons",
+        message=f"The Add-ons Manager shortcut ({chord}) did not open about:addons",
     )
     # Close every tab except the about:addons one so the install/uninstall
     # body that follows does not have to disambiguate windows.
