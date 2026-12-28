@@ -144,7 +144,7 @@ def sensitive_url(request, base_url):
 
 
 @pytest.fixture
-def firefox_options(firefox_options, base_url, variables):
+def firefox_options(firefox_options, base_url, variables, request):
     """Firefox options.
 
     These options configure firefox to allow for addon installation,
@@ -152,8 +152,10 @@ def firefox_options(firefox_options, base_url, variables):
 
     'extensions.install.requireBuiltInCerts', False: This allows extensions to
         be installed with a self-signed certificate.
-    'xpinstall.signatures.required', False: This allows an extension to be
-        installed without a certificate.
+    'xpinstall.signatures.required', True (dev/stage): only signed add-ons
+        (dev-root signed, see 'xpinstall.signatures.dev-root') can be
+        installed permanently. Tests marked `unsigned_addons` flip this to
+        False so they can install add-ons built on the fly.
     'extensions.webapi.testing', True: This is needed for whitelisting
         mozAddonManager
     '-foreground': Firefox will run in the foreground with priority
@@ -208,7 +210,15 @@ def firefox_options(firefox_options, base_url, variables):
         elif os.path.exists("/usr/bin/firefox-nightly"):
             firefox_options.binary_location = "/usr/bin/firefox-nightly"
         firefox_options.set_preference("extensions.install.requireBuiltInCerts", False)
-        firefox_options.set_preference("xpinstall.signatures.required", True)
+        # Tests marked `unsigned_addons` install add-ons built on the fly
+        # through the normal install flow, so they need the permission
+        # prompt (a temporary install skips it). The prompt's content does
+        # not depend on signing, but unsigned installs add an extra
+        # "unverified extension" warning line.
+        firefox_options.set_preference(
+            "xpinstall.signatures.required",
+            request.node.get_closest_marker("unsigned_addons") is None,
+        )
         firefox_options.set_preference("xpinstall.signatures.dev-root", True)
         firefox_options.set_preference("extensions.webapi.testing", True)
         firefox_options.set_preference("ui.popup.disable_autohide", True)

@@ -94,3 +94,46 @@ def install_older_version_via_chrome(driver, xpi_url):
     """
     with driver.context(driver.CONTEXT_CHROME):
         return install_from_xpi_url(driver, xpi_url)
+
+
+def install_xpi_file_via_chrome(driver, xpi_path):
+    """Start a normal (non-temporary) install of a local XPI file.
+
+    Unlike ``selenium.install_addon(..., temporary=True)``, this goes through
+    the same path as a user install, so the permission door-hanger is shown.
+    Returns with that door-hanger open. Unsigned XPIs need the
+    ``unsigned_addons`` marker.
+    """
+    from pathlib import Path
+
+    return install_older_version_via_chrome(driver, Path(xpi_path).resolve().as_uri())
+
+
+def get_installed_addon(driver, addon_id):
+    """Return ``{'id', 'name', 'isActive'}`` for an installed add-on, or
+    ``None`` if Firefox does not have it installed."""
+    with driver.context(driver.CONTEXT_CHROME):
+        return driver.execute_async_script(
+            """
+            const callback = arguments[arguments.length - 1];
+            const { AddonManager } = ChromeUtils.importESModule(
+                "resource://gre/modules/AddonManager.sys.mjs"
+            );
+            AddonManager.getAddonByID(arguments[0]).then(
+                a => callback(a ? { id: a.id, name: a.name, isActive: a.isActive } : null),
+                e => callback(null)
+            );
+            """,
+            addon_id,
+        )
+
+
+def get_extension_url(driver, addon_id, path):
+    """Return the ``moz-extension://<uuid>/<path>`` URL of an installed,
+    running extension (the uuid is random per profile)."""
+    with driver.context(driver.CONTEXT_CHROME):
+        return driver.execute_script(
+            "return WebExtensionPolicy.getByID(arguments[0]).getURL(arguments[1]);",
+            addon_id,
+            path,
+        )
