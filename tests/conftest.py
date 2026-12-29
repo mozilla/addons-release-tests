@@ -215,9 +215,10 @@ def firefox_options(firefox_options, base_url, variables, request):
         # prompt (a temporary install skips it). The prompt's content does
         # not depend on signing, but unsigned installs add an extra
         # "unverified extension" warning line.
+        unsigned_addons = request.node.get_closest_marker("unsigned_addons") is not None
+        firefox_options.set_preference("xpinstall.signatures.required", not unsigned_addons)
         firefox_options.set_preference(
-            "xpinstall.signatures.required",
-            request.node.get_closest_marker("unsigned_addons") is None,
+            "extensions.langpacks.signatures.required", not unsigned_addons
         )
         firefox_options.set_preference("xpinstall.signatures.dev-root", True)
         firefox_options.set_preference("extensions.webapi.testing", True)
@@ -247,6 +248,15 @@ def firefox_options(firefox_options, base_url, variables, request):
         if os.environ.get("MOZ_HEADLESS"):
             firefox_options.add_argument("-headless")
         firefox_options.log.level = "trace"
+    # Marionette's recommended prefs replace the about:addons search URL with
+    # a dummy ("http://%(server)s/extensions-dummy/repositoryBrowseURL") that
+    # is not a valid URL, so searching from about:addons threw a TypeError and
+    # never opened AMO. Point it at the AMO instance under test, in the format
+    # Firefox ships with (q, platform and appver are filled in by Firefox).
+    firefox_options.set_preference(
+        "extensions.getAddons.search.browseURL",
+        f"{base_url}/%LOCALE%/firefox/search?q=%TERMS%&platform=%OS%&appver=%VERSION%",
+    )
     return firefox_options
 
 
