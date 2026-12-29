@@ -137,3 +137,30 @@ def get_extension_url(driver, addon_id, path):
             addon_id,
             path,
         )
+
+
+def install_xpi_silently(driver, xpi_path):
+    """Install a local XPI with no prompt (test setup only, not for tests of
+    the install UI). Returns ``{'id', 'type'}`` of the installed add-on."""
+    from pathlib import Path
+
+    with driver.context(driver.CONTEXT_CHROME):
+        result = driver.execute_async_script(
+            """
+            const [path, callback] = arguments;
+            const { AddonManager } = ChromeUtils.importESModule(
+                "resource://gre/modules/AddonManager.sys.mjs"
+            );
+            AddonManager.getInstallForFile(new FileUtils.File(path)).then(install => {
+                install.addListener({
+                    onInstallEnded: (_, addon) => callback({ id: addon.id, type: addon.type }),
+                    onInstallFailed: () => callback({ error: 'install failed ' + install.error }),
+                    onDownloadFailed: () => callback({ error: 'download failed ' + install.error }),
+                });
+                install.install();
+            }, e => callback({ error: String(e) }));
+            """,
+            str(Path(xpi_path).resolve()),
+        )
+    assert 'error' not in result, f'Could not install {xpi_path}: {result}'
+    return result

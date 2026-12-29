@@ -164,3 +164,44 @@ class PermissionPrompt(Page):
                 """,
                 notification,
             )
+
+    _private_browsing_checkbox_locator = (
+        By.CSS_SELECTOR,
+        '#addon-webext-permissions-notification li.webext-perm-privatebrowsing moz-checkbox',
+    )
+
+    def allow_private_browsing(self):
+        """Tick "Allow extension to run in private windows" in the install
+        prompt (before clicking Add)."""
+        with self.driver.context(self.driver.CONTEXT_CHROME):
+            checkbox = self.find_element(*self._private_browsing_checkbox_locator)
+            self.driver.execute_script(
+                """
+                const box = arguments[0];
+                if (!box.checked) {
+                    const input = box.shadowRoot && box.shadowRoot.querySelector('input');
+                    (input || box).click();
+                }
+                return box.checked;
+                """,
+                checkbox,
+            )
+            assert checkbox.get_property('checked'), 'Private-browsing checkbox did not tick'
+
+    def dismiss_post_install(self):
+        """Close the "<name> was added." door-hanger with its OK button, so it
+        does not cover toolbar items (``ui.popup.disable_autohide`` keeps it
+        open otherwise)."""
+        self.wait_for_post_install()
+        with self.driver.context(self.driver.CONTEXT_CHROME):
+            ok = self.find_element(
+                By.CSS_SELECTOR,
+                '#appMenu-addon-installed-notification .popup-notification-primary-button',
+            )
+            self.driver.execute_script(_CLICK_MOZ_BUTTON_JS, ok)
+            self.wait.until(
+                lambda d: not d.find_element(
+                    *self._post_install_notification_locator
+                ).is_displayed(),
+                message='Post-install notification did not close',
+            )

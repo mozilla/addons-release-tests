@@ -541,6 +541,208 @@ class AboutAddons(Page):
 
 
 
+    # ---- header search box ("Search addons.mozilla.org") --------------------
+    # The box is <search-addons> > <moz-input-search>; its real <input> lives
+    # in the moz-input-search shadow root. Text must be typed with real key
+    # events: moz-input-search only copies the typed text into its `value`
+    # (which is what <search-addons> submits) from an `input` event.
+
+    _search_addons_locator = (By.CSS_SELECTOR, 'search-addons')
+    _search_magnifier_locator = (By.CSS_SELECTOR, 'search-addons moz-button')
+    _SEARCH_STATE_JS = """
+        const host = document.querySelector('search-addons moz-input-search');
+        const input = host.shadowRoot.querySelector('input');
+        return {
+            value: host.value,
+            input_value: input.value,
+            focused: host.shadowRoot.activeElement === input
+                && document.activeElement === host,
+            selection_start: input.selectionStart,
+        };
+    """
+
+    def _search_input(self):
+        self.wait.until(EC.presence_of_element_located(self._search_addons_locator))
+        return self.driver.execute_script(
+            "return document.querySelector('search-addons moz-input-search')"
+            ".shadowRoot.querySelector('input');"
+        )
+
+    @property
+    def search_state(self):
+        """``{'value', 'input_value', 'focused', 'selection_start'}`` of the
+        header search box."""
+        return self.driver.execute_script(self._SEARCH_STATE_JS)
+
+    def focus_search_box(self):
+        self._search_input().click()
+
+    def type_in_search_box(self, text):
+        """Focus the search box and type ``text`` with real key events."""
+        self.focus_search_box()
+        ActionChains(self.driver).send_keys(text).perform()
+
+    def press_keys(self, *keys):
+        """Send keys to whatever element has focus."""
+        ActionChains(self.driver).send_keys(*keys).perform()
+
+    def submit_search_with_enter(self):
+        self.focus_search_box()
+        ActionChains(self.driver).send_keys(Keys.END, Keys.ENTER).perform()
+
+    def click_search_magnifier(self):
+        self.find_element(*self._search_magnifier_locator).click()
+
+    def focus_away_from_search(self):
+        """Move focus to a non-input element of the page (the main heading)."""
+        self.driver.execute_script(
+            """
+            const h = document.querySelector('.header-name')
+                || document.querySelector('h1');
+            h.setAttribute('tabindex', '-1');
+            h.focus();
+            """
+        )
+
+    # ---- views / sidebar -------------------------------------------------------
+
+    _sidebar_category_locator_template = 'moz-page-nav-button#category-{}'
+    _settings_button_locator = (By.ID, 'preferencesButton')
+    _support_button_locator = (
+        By.CSS_SELECTOR,
+        'moz-page-nav-button[support-page="addons-help"]',
+    )
+    _back_button_locator = (By.CSS_SELECTOR, 'moz-button[action="go-back"]')
+    _page_heading_locator = (By.CSS_SELECTOR, '.header-name')
+
+    @property
+    def current_view(self):
+        """``(view, type)``: view is ``discover`` / ``list`` / ``detail`` /
+        ``shortcuts`` / ``updates``…; type is the selected sidebar category
+        (``extension``, ``theme``…), or ``None``."""
+        return tuple(
+            self.driver.execute_script(
+                """
+                const main = document.getElementById('main');
+                const nav = document.querySelector('moz-page-nav');
+                return [main && main.getAttribute('current-view'),
+                        nav ? nav.getAttribute('currentview') : null];
+                """
+            )
+        )
+
+    @property
+    def page_heading(self):
+        return self.find_element(*self._page_heading_locator).text
+
+    def open_category(self, view):
+        """Click the sidebar entry for ``view`` (``discover``, ``extension``,
+        ``theme``, ``plugin``, ``dictionary``, ``locale``…) and wait for it."""
+        locator = (By.CSS_SELECTOR, self._sidebar_category_locator_template.format(view))
+        self.wait.until(EC.element_to_be_clickable(locator))
+        self.find_element(*locator).click()
+        self.wait.until(
+            lambda _: self.current_view[1] == view,
+            message=f'Sidebar category {view!r} did not open; at {self.current_view}',
+        )
+        return self
+
+    def open_addon_detail(self, addon_id):
+        """From a list view, click the add-on's name to open its detail page."""
+        locator = (By.CSS_SELECTOR, f'addon-card[addon-id="{addon_id}"] .addon-name a')
+        self.wait.until(EC.element_to_be_clickable(locator))
+        self.find_element(*locator).click()
+        self.wait_for_detail(addon_id)
+        return self
+
+    def wait_for_detail(self, addon_id):
+        self.wait.until(
+            lambda d: self.current_view[0] == 'detail'
+            and d.find_elements(By.CSS_SELECTOR, f'addon-card[addon-id="{addon_id}"]'),
+            message=f'Detail page for {addon_id} did not open; at {self.current_view}',
+        )
+        return self
+
+    def addon_name_text(self, addon_id):
+        """The name shown on the add-on's card, including a "(disabled)"
+        suffix when the add-on is disabled."""
+        return self.driver.execute_script(
+            "const n = document.querySelector("
+            "`addon-card[addon-id=\"${arguments[0]}\"] .addon-name`);"
+            "return n ? n.textContent.trim() : null;",
+            addon_id,
+        )
+
+    def click_more_options_for(self, addon_id):
+        """Open the ⋯ menu of one specific add-on card."""
+        locator = (
+            By.CSS_SELECTOR,
+            f'addon-card[addon-id="{addon_id}"] .more-options-button',
+        )
+        self.wait.until(EC.element_to_be_clickable(locator))
+        self.find_element(*locator).click()
+
+    def addon_card_present(self, addon_id):
+        return bool(
+            self.find_elements(By.CSS_SELECTOR, f'addon-card[addon-id="{addon_id}"]')
+        )
+
+    def click_back_button(self):
+        self.wait.until(EC.element_to_be_clickable(self._back_button_locator))
+        self.find_element(*self._back_button_locator).click()
+
+    def activate_back_button_with_keyboard(self, max_tabs=60):
+        """Reach the Back button with real Tab presses, then press Enter.
+        Fails if Back is not reachable within ``max_tabs`` presses."""
+        # Keyboard focus may still be in browser chrome (e.g. after using a
+        # toolbar menu): give it to the page, then to the add-on's heading.
+        with self.driver.context(self.driver.CONTEXT_CHROME):
+            self.driver.execute_script('gBrowser.selectedBrowser.focus();')
+        self.driver.execute_script(
+            """
+            const h = document.querySelector('addon-card[expanded] h1')
+                || document.querySelector('.header-name:not([hidden])');
+            h.setAttribute('tabindex', '-1');
+            h.focus();
+            """
+        )
+        for _ in range(max_tabs):
+            ActionChains(self.driver).send_keys(Keys.TAB).perform()
+            if self.driver.execute_script(
+                """
+                let a = document.activeElement;
+                while (a && a.shadowRoot && a.shadowRoot.activeElement) {
+                    a = a.shadowRoot.activeElement;
+                }
+                const host = a && a.getRootNode().host;
+                return !!host && host.getAttribute('action') === 'go-back';
+                """
+            ):
+                ActionChains(self.driver).send_keys(Keys.ENTER).perform()
+                return
+        raise AssertionError(f'Back button not reached after {max_tabs} Tab presses')
+
+    def click_settings_button(self):
+        """Sidebar "<Firefox> Settings" button (opens about:preferences)."""
+        self.find_element(*self._settings_button_locator).click()
+
+    def click_support_button(self):
+        """Sidebar "Add-ons Support" button (opens the SUMO add-ons help)."""
+        self.find_element(*self._support_button_locator).click()
+
+    # ---- recommended sections at the bottom of the Extensions / Themes lists ---
+
+    def recommended_cards(self, kind):
+        """Cards in the "Recommended …" section under the Extensions
+        (``kind='extensions'``) or Themes (``kind='themes'``) list."""
+        locator = (By.CSS_SELECTOR, f'recommended-{kind}-section .card.addon')
+        self.wait.until(
+            EC.presence_of_element_located(locator),
+            message=f'No recommended {kind} were shown',
+        )
+        return [self.AddonCards(self, el) for el in self.find_elements(*locator)]
+
+
     class ExtensionDetail(Region):
         _addon_card_locator = (By.CSS_SELECTOR, "addon-card")
         _addon_name_locator = (By.CLASS_NAME, "addon-name")

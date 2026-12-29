@@ -143,3 +143,73 @@ class Toolbar(Page):
                     EC.visibility_of_element_located(self._wheel_option_manage_extension_locator)
                 )
                 self.find_element(*self._wheel_option_manage_extension_locator).click()
+
+    # ---- an extension's own toolbar button (browser_action pinned to the navbar)
+
+    _toolbar_context_menu_locator = (By.ID, 'toolbar-context-menu')
+    _toolbar_context_manage_extension_locator = (
+        By.ID,
+        'toolbar-context-manage-extension',
+    )
+
+    def _extension_toolbar_button_selector(self, addon_id):
+        return f'#nav-bar toolbaritem[data-extensionid="{addon_id}"]'
+
+    def is_extension_button_on_toolbar(self, addon_id):
+        """True when the extension's own button is shown in the navigation
+        toolbar (it is removed when the extension is disabled/removed)."""
+        with self.driver.context(self.driver.CONTEXT_CHROME):
+            return bool(
+                self.driver.find_elements(
+                    By.CSS_SELECTOR, self._extension_toolbar_button_selector(addon_id)
+                )
+            )
+
+    def open_extension_button_context_menu(self, addon_id):
+        """Right-click the extension's toolbar button and wait for the toolbar
+        context menu (Manage / Remove / Report Extension, Pin to Toolbar…).
+
+        A synthetic ``contextmenu`` event is used: Marionette's context-click
+        action cannot target XUL toolbar items reliably.
+        """
+        with self.driver.context(self.driver.CONTEXT_CHROME):
+            button = self.wait.until(
+                lambda d: d.find_element(
+                    By.CSS_SELECTOR, self._extension_toolbar_button_selector(addon_id)
+                ),
+                message=f'No toolbar button for {addon_id}',
+            )
+            self.driver.execute_script(
+                """
+                const b = arguments[0];
+                const r = b.getBoundingClientRect();
+                b.dispatchEvent(new MouseEvent('contextmenu', {
+                    bubbles: true, cancelable: true, button: 2, view: window,
+                    clientX: r.x + r.width / 2, clientY: r.y + r.height / 2,
+                }));
+                """,
+                button,
+            )
+            self.wait.until(
+                lambda d: d.find_element(*self._toolbar_context_menu_locator).get_attribute(
+                    'state'
+                )
+                == 'open',
+                message='Toolbar context menu did not open',
+            )
+
+    def click_toolbar_context_manage_extension(self):
+        """Pick "Manage Extension" in the open toolbar context menu.
+
+        Marionette's click runs the menu item's command but does not close
+        the menu, and with ``ui.popup.disable_autohide`` it would stay open
+        and swallow all keyboard input, so close it explicitly.
+        """
+        with self.driver.context(self.driver.CONTEXT_CHROME):
+            self.find_element(*self._toolbar_context_manage_extension_locator).click()
+            menu = self.find_element(*self._toolbar_context_menu_locator)
+            self.driver.execute_script('arguments[0].hidePopup();', menu)
+            self.wait.until(
+                lambda _: menu.get_attribute('state') == 'closed',
+                message='Toolbar context menu did not close',
+            )

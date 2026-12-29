@@ -13,8 +13,8 @@ gets a fresh browser, so it does not leak between tests. Calling
 
 _MOCK_FILE_PICKER_JS = """
 const path = arguments[0];
-globalThis.__amoMockPickerPath = path;
-if (!globalThis.__amoMockPickerRegistered) {
+Services.__amoMockPickerPath = path;
+if (!Services.__amoMockPickerRegistered) {
   const registrar = Components.manager.QueryInterface(Ci.nsIComponentRegistrar);
   function MockFilePicker() {}
   MockFilePicker.prototype = {
@@ -27,7 +27,7 @@ if (!globalThis.__amoMockPickerRegistered) {
     filterIndex: 0,
     displayDirectory: null,
     displaySpecialDirectory: '',
-    get file() { return new FileUtils.File(globalThis.__amoMockPickerPath); },
+    get file() { return new FileUtils.File(Services.__amoMockPickerPath); },
     get fileURL() { return Services.io.newFileURI(this.file); },
     get files() { return [this.file][Symbol.iterator](); },
     open(callback) {
@@ -40,7 +40,7 @@ if (!globalThis.__amoMockPickerRegistered) {
     '@mozilla.org/filepicker;1',
     { createInstance: iid => new MockFilePicker().QueryInterface(iid) }
   );
-  globalThis.__amoMockPickerRegistered = true;
+  Services.__amoMockPickerRegistered = true;
 }
 """
 

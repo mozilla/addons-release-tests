@@ -59,3 +59,44 @@ def write_unpacked(directory, manifest, files=None):
     for name, content in (files or {}).items():
         (directory / name).write_text(content, encoding='utf-8')
     return manifest_path
+
+
+def build_dictionary_xpi(directory, addon_id='dictionary-zz@amo-tests.mozilla.org'):
+    """A minimal unsigned dictionary add-on (locale ``zz-ZZ``)."""
+    manifest = {
+        'manifest_version': 2,
+        'name': 'Test Dictionary (zz-ZZ)',
+        'version': '1.0',
+        'dictionaries': {'zz-ZZ': 'zz-ZZ.dic'},
+        'browser_specific_settings': {'gecko': {'id': addon_id}},
+    }
+    return build_xpi(
+        directory,
+        manifest,
+        {'zz-ZZ.dic': '1\nhello\n', 'zz-ZZ.aff': 'SET UTF-8\n'},
+        filename='dictionary.xpi',
+    )
+
+
+def build_langpack_xpi(directory, firefox_version, addon_id='langpack-zz@amo-tests.mozilla.org'):
+    """A minimal unsigned language pack (locale ``zz``) for ``firefox_version``
+    (e.g. ``'164.0a1'``). Language packs only install on the exact Firefox
+    version they target, and need ``extensions.langpacks.signatures.required``
+    off when unsigned (the ``unsigned_addons`` marker does that)."""
+    major = firefox_version.split('.')[0]
+    manifest = {
+        'manifest_version': 2,
+        'name': 'Language: Test (zz)',
+        'version': f'{major}.0.20260101.000000',
+        'langpack_id': 'zz',
+        'languages': {'zz': {'chrome_resources': {}, 'version': '20260101000000'}},
+        'sources': {'browser': {'base_path': 'browser/'}},
+        'browser_specific_settings': {
+            'gecko': {
+                'id': addon_id,
+                'strict_min_version': firefox_version,
+                'strict_max_version': f'{major}.*',
+            }
+        },
+    }
+    return build_xpi(directory, manifest, {'browser/.keep': ''}, filename='langpack.xpi')
