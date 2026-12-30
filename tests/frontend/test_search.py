@@ -326,7 +326,7 @@ def test_filter_by_rating_and_hotness_tc_id_c92462(base_url, selenium, category,
 @pytest.mark.sanity
 @pytest.mark.nondestructive
 def test_filter_extensions_tc_id_c92462(base_url, selenium):
-    """Test that verifies the filter by extesnions works as expected"""
+    """Test that verifies the filter by extensions works as expected"""
     page = Home(selenium, base_url).open().wait_for_page_to_load()
     term = "fox"
     page.search.search_for(term)

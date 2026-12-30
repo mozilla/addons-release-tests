@@ -56,8 +56,8 @@ pytest test_search.py::test_name_of_choice --driver Firefox --variables stage.js
 
 ### Running tests on selenium-standalone with Docker and PowerShell
 
-Before starting, make sure that Docker is up and running and you have switched to Wndows continers.
-- _to make the container switch, click on the Docker icon in the system tray and select "Switch to Windows continaers"_
+Before starting, make sure that Docker is up and running and you have switched to Windows containers.
+- _to make the container switch, click on the Docker icon in the system tray and select "Switch to Windows containers"_
 
 1. Build the selenium-standalone image based on the Dockerfile instructions:
 ```
@@ -69,7 +69,7 @@ docker image build -t firefox-standalone:latest .
 ```
 docker run -p 4444:4444 --shm-size 2g --rm firefox-standalone:latest
 ```
-- _the contianer is successfully initialized if you see `Selenium Server is up and running on port 4444` as the last entry_
+- _the container is successfully initialized if you see `Selenium Server is up and running on port 4444` as the last entry_
 - _you can also load `localhost:4444` in your browser and make sure you see the Selenium-standalone homepage_
 
 3. To run the tests inside the selenium-standalone container, you need to point `pytest` to `port 4444`:
@@ -96,7 +96,7 @@ If you would like to add or edit tests please consider that these are run on bot
 
 ### Debugging a failure
 
-Whether a test passes or fails will result in a HTML report being created. This report will have detailed information of the test run and if a test does fail, it will provide geckodriver logs, terminal logs, as well as a screenshot of the browser when the test failed. 
+Whether a test passes or fails will result in an HTML report being created. This report will have detailed information of the test run and if a test does fail, it will provide geckodriver logs, terminal logs, as well as a screenshot of the browser when the test failed. 
 We use a pytest plugin called [pytest-html][pytest-html] to create this report. The report can be found within the project directory and is named `ui-test.html`. It should be viewed within a browser.
 
 [amo]: https://addons.mozilla.org

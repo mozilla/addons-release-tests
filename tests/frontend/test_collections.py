@@ -318,7 +318,7 @@ def test_collection_edit_metadata_tc_id_c4469(selenium, base_url, variables, wai
     collections.collection_detail.cancel_edit_collection_meta()
     # open the edit collection meta form again
     collections.collection_detail.click_edit_collection_meta()
-    # clear th current name and enter a new one
+    # clear the current name and enter a new one
     collections.create.name_value.clear()
     collections.create.set_name(variables["collection_edit_name"])
     # edit the existing collection description
@@ -460,7 +460,7 @@ def test_create_collection_from_addon_detail_page(selenium, base_url, variables,
     # addon.login("collection_user")
     addon_name = addon.name
     select = Select(addon.add_to_collection.collections_select_field)
-    # start the collection crete process from the addon detail page
+    # start the collection creation process from the addon detail page
     # which will automatically include the addon to the new collection
     select.select_by_visible_text("Create new collection")
     collections = Collections(selenium, base_url).wait_for_page_to_load()

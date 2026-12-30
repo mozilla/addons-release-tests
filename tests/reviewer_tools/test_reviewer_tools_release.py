@@ -167,7 +167,7 @@ def test_logs_add_on_review_log_tc_id_C4588(selenium, base_url, variables):
     """Add-on Review Log page is loaded
     Should contain the following:
     - URL is https://reviewers.addons.allizom.org/en-US/reviewers/reviewlog
-    - Filter section where user is able to chose between which dates to view entries for and a type. 
+    - Filter section where user is able to choose between which dates to view entries for and a type. 
     There is a "Filter" button colored in blue
     - A list of reviewed add-ons containing the following information: Date, Event, Editor and a Show Comments link. 
     When the Show Comments link is clicked, a list of comments is displayed under the add-on in the list.
@@ -187,8 +187,8 @@ def test_logs_moderated_review_log_tc_id_C4614(selenium, base_url):
     """Go to User Ratings Moderation queue and select Moderated Review Log from the available options."""
     moderated_review_log_page = reviewer_tools_homepage.click_moderated_review_log_link()
     """Add-on Moderated Review Log page is loaded - https://reviewers.addons.allizom.org/en-US/reviewers/logs
-    Please verify the the following:   
-    a) Filter section where user is able to chose between which dates to view entries for and a "Filter by type/action" containing a dropdown list with "Approved Reviews/Deleted Reviews" options. There is a "Filter" button colored in blue.  
+    Please verify the following:   
+    a) Filter section where user is able to choose between which dates to view entries for and a "Filter by type/action" containing a dropdown list with "Approved Reviews/Deleted Reviews" options. There is a "Filter" button colored in blue.  
     b) A list of reviewed add-ons containing the following information: Date, Event (Editor, Review, name of the Add-on and More Details links)  
     c) If "More Details" link is clicked, "Log Details" page is loaded containing details about the Add-on/Review  
     Note: If there are no moderated reviews for the selected period, the following message is displayed "No events found for this period."""

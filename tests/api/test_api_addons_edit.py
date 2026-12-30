@@ -277,7 +277,7 @@ def test_extension_invalid_slug(base_url, session_auth):
     uuid = upload.json()["uuid"]
     invalid_slugs = [102030, "---", "?name", "@#_" ")(", None]
     for item in invalid_slugs:
-        # crete a new dictionary from the original payload, with invalid slug values
+        # create a new dictionary from the original payload, with invalid slug values
         payload = {**payloads.listed_addon_details(uuid), "slug": item}
         create_addon = requests.post(
             url=f"{base_url}{_addon_create}",
@@ -336,7 +336,7 @@ def test_edit_extension_invalid_name(base_url, session_auth):
     addon = payloads.edit_addon_details["slug"]
     invalid_names = ["", ".", "****", None]
     for item in invalid_names:
-        # crete a new dictionary from the original payload, with invalid name values
+        # create a new dictionary from the original payload, with invalid name values
         payload = {**payloads.edit_addon_details, "name": {"en-US": item}}
         edit_addon = requests.patch(
             url=f"{base_url}{_addon_create}{addon}/",
@@ -384,7 +384,7 @@ def test_edit_extension_invalid_name(base_url, session_auth):
 def test_edit_extension_with_trademark_in_name(base_url, session_auth, trademark_name):
     """Verifies that addon names can't be edited to include a Mozilla or Firefox trademark"""
     addon = payloads.edit_addon_details["slug"]
-    # crete a new dictionary from the original payload, with variable name values
+    # create a new dictionary from the original payload, with variable name values
     name = {**payloads.edit_addon_details, "name": {"en-US": trademark_name}}
     edit_addon = requests.patch(
         url=f"{base_url}{_addon_create}{addon}/",
@@ -414,7 +414,7 @@ def test_edit_extension_invalid_summary(base_url, session_auth):
     addon = payloads.edit_addon_details["slug"]
     over_250_summary = reusables.get_random_string(251)
     summaries = ["", over_250_summary, None]
-    # crete a new dictionary from the original payload, with invalid summary values
+    # create a new dictionary from the original payload, with invalid summary values
     for item in summaries:
         payload = {**payloads.edit_addon_details, "summary": {"en-US": item}}
         edit_addon = requests.patch(
@@ -462,7 +462,7 @@ def test_edit_extension_invalid_homepage(base_url, session_auth):
         base_url,
     ]
     for item in invalid_homepage:
-        # crete a new dictionary from the original payload, with variable homepage values
+        # create a new dictionary from the original payload, with variable homepage values
         homepage = {**payloads.edit_addon_details, "homepage": {"en-US": item}}
         edit_addon = requests.patch(
             url=f"{base_url}{_addon_create}{addon}/",
@@ -502,7 +502,7 @@ def test_edit_extension_invalid_support_email(base_url, session_auth):
     addon = payloads.edit_addon_details["slug"]
     invalid_email = ["", ".", "abc123", "mail.com", "abc@defg", 123, None]
     for item in invalid_email:
-        # crete a new dictionary from the original payload, with variable email values
+        # create a new dictionary from the original payload, with variable email values
         email = {**payloads.edit_addon_details, "support_email": {"en-US": item}}
         edit_addon = requests.patch(
             url=f"{base_url}{_addon_create}{addon}/",
@@ -542,7 +542,7 @@ def test_edit_extension_invalid_experimental_and_payment(base_url, session_auth)
     # 'is_experimental' and 'requires_payment' can only be True or False
     invalid_values = ["", "abc123", None, 123]
     for item in invalid_values:
-        # crete a new dictionary from the original payload, with variable values
+        # create a new dictionary from the original payload, with variable values
         payload = {
             **payloads.edit_addon_details,
             "is_experimental": item,
@@ -592,7 +592,7 @@ def test_edit_extension_valid_contribute_domains(base_url, session_auth):
         "https://paypal.me",
     ]
     for item in valid_domains:
-        # crete a new dictionary from the original payload, with variable domain values
+        # create a new dictionary from the original payload, with variable domain values
         payload = {**payloads.edit_addon_details, "contributions_url": item}
         edit_addon = requests.patch(
             url=f"{base_url}{_addon_create}{addon}/",
@@ -627,7 +627,7 @@ def test_edit_extension_invalid_contribute_domains(base_url, session_auth, varia
         "https://www.paypal.me",
     ]
     for item in invalid_domains:
-        # crete a new dictionary from the original payload, with variable domain values
+        # create a new dictionary from the original payload, with variable domain values
         payload = {**payloads.edit_addon_details, "contributions_url": item}
         edit_addon = requests.patch(
             url=f"{base_url}{_addon_create}{addon}/",
@@ -675,7 +675,7 @@ def test_edit_extension_invalid_addon_tags(base_url, session_auth):
     # a combination of a valid and an invalid tag should not be accepted
     invalid_tags = [["", "abc123"], None, [123, "search"], True]
     for item in invalid_tags:
-        # crete a new dictionary from the original payload, with variable values
+        # create a new dictionary from the original payload, with variable values
         payload = {**payloads.edit_addon_details, "tags": item}
         edit_addon = requests.patch(
             url=f"{base_url}{_addon_create}{addon}/",
@@ -737,7 +737,7 @@ def test_edit_extension_add_valid_icon(base_url, session_auth, icon):
         # get the icons returned by the API and add them to a list (icons are saved in three sizes)
         r_icons = edit_addon.json()["icons"]
         user_icons = [value for value in r_icons.values()]
-        # if the icon has been upload successfully, we should se '/user-media/' in the icon location
+        # if the icon has been uploaded successfully, we should see '/user-media/' in the icon location
         # and not '/static-server/' which is the location for the default icon served by AMO
         for icon in user_icons:
             assert f"{base_url}/user-media/addon_icons/" in icon
@@ -802,7 +802,7 @@ def test_edit_extension_add_invalid_icons(
 @pytest.mark.serial
 @pytest.mark.create_session("api_user")
 def test_edit_extension_add_valid_screenshots(base_url, session_auth, count, preview):
-    """Set valid preview images for an addon; only JPG and JPG formats are accepted"""
+    """Set valid preview images for an addon; only JPG and PNG formats are accepted"""
     addon = payloads.edit_addon_details["slug"]
     with open(preview, "rb") as img:
         edit_addon = requests.post(
@@ -953,7 +953,7 @@ def test_edit_default_locale_with_translations(base_url, session_auth):
     # list all the addon translations and try to set them as the default locale
     available_translations = ["de", "fr", "ro"]
     for locale in available_translations:
-        # crete a new dictionary from the original payload, with variable values
+        # create a new dictionary from the original payload, with variable values
         payload = {**payloads.edit_addon_details, "default_locale": locale}
         edit_addon = requests.patch(
             url=f"{base_url}{_addon_create}{addon}/",
@@ -980,10 +980,10 @@ def test_edit_default_locale_with_missing_translations(base_url, session_auth):
     """Change the 'default_locale' of the addon to another locale for which we
     don't have translations for all the required fields - i.e. 'homepage', 'email'"""
     addon = payloads.edit_addon_details["slug"]
-    # list some locales for which there are n translations and try to set them as the default locale
+    # list some locales for which there are no translations and try to set them as the default locale
     unavailable_translations = ["pl", "pt-BR"]
     for locale in unavailable_translations:
-        # crete a new dictionary from the original payload, with variable values
+        # create a new dictionary from the original payload, with variable values
         payload = {**payloads.edit_addon_details, "default_locale": locale}
         edit_addon = requests.patch(
             url=f"{base_url}{_addon_create}{addon}/",
@@ -1013,7 +1013,7 @@ def test_edit_default_locale_invalid_values(base_url, session_auth):
     addon = payloads.edit_addon_details["slug"]
     invalid_locales = ["foo", 123, None, ["de", "fr"], ""]
     for locale in invalid_locales:
-        # crete a new dictionary from the original payload, with variable values
+        # create a new dictionary from the original payload, with variable values
         payload = {**payloads.edit_addon_details, "default_locale": locale}
         edit_addon = requests.patch(
             url=f"{base_url}{_addon_create}{addon}/",
@@ -1049,7 +1049,7 @@ def test_edit_addon_with_incorrect_account(base_url, selenium):
     amo.login("submissions_user")
     session_cookie = selenium.get_cookie("sessionid")
     addon = payloads.edit_addon_details["slug"]
-    # crete a new dictionary from the original payload, with a different name values
+    # create a new dictionary from the original payload, with a different name values
     payload = {**payloads.edit_addon_details, "name": {"en-US": "some_name"}}
     edit_addon = requests.patch(
         url=f"{base_url}{_addon_create}{addon}/",

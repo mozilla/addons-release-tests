@@ -184,7 +184,7 @@ def test_addon_add_restricted_author(base_url, session_auth, variables):
 @pytest.mark.serial
 @pytest.mark.create_session("api_user")
 def test_addon_add_invalid_authors(base_url, session_auth):
-    """Try to add a non exiting user as an addon author"""
+    """Try to add a non-existing user as an addon author"""
     addon = payloads.edit_addon_details["slug"]
     payload = {**payloads.author_stats, "user_id": 9999999999, "position": 2}
     add_author = requests.post(
@@ -695,7 +695,7 @@ def test_addon_developer_role_can_request_author_details(
 @pytest.mark.create_session("api_user")
 def test_addon_change_author_stats(base_url, session_auth, variables):
     """Change the details - role, visibility,
-    position - of an exiting author
+    position - of an existing author
     and verify that changes were applied correctly"""
     addon = payloads.edit_addon_details["slug"]
     author = variables["api_post_valid_author"]

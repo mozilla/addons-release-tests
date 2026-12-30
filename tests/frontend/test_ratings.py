@@ -1,4 +1,4 @@
-"""test_ratings.py focuses on tests regarding the rating fcuntionality"""
+"""test_ratings.py focuses on tests regarding the rating functionality"""
 import math
 import pytest
 
@@ -439,7 +439,7 @@ def test_flag_review_menu_options_tc_id_c1494904(selenium, base_url, variables):
 @pytest.mark.nondestructive
 @pytest.mark.create_session("rating_user")
 def test_click_on_review_posting_time_link(selenium, base_url, variables):
-    """this test checks that if we go to all reviews page and clik on a review's posting time link
+    """this test checks that if we go to all reviews page and click on a review's posting time link
         (ex: 2 months ago)
         it displays the review in a different section from the others"""
     extension = variables["detail_extension_slug"]

@@ -273,7 +273,7 @@ def test_upload_new_unlisted_version_with_put_method(base_url, session_auth):
 @pytest.mark.serial
 @pytest.mark.create_session("api_user")
 def test_upload_new_version_with_different_addon_type(base_url, session_auth):
-    """Take an exiting addon of type 'extensions' and try to upload a new version
+    """Take an existing addon of type 'extensions' and try to upload a new version
     of type 'statictheme' for it; the submission should fail"""
     with open("sample-addons/theme.xpi", "rb") as file:
         upload = requests.post(
@@ -308,7 +308,7 @@ def test_upload_new_version_with_different_addon_type(base_url, session_auth):
 @pytest.mark.serial
 @pytest.mark.create_session("api_user")
 def test_upload_new_version_with_different_guid(base_url, session_auth):
-    """Take an exiting addon and submit a new version that has a different GUID
+    """Take an existing addon and submit a new version that has a different GUID
     from what we have on AMO for this addon; the submission should fail"""
     guid = f"random-guid@{reusables.get_random_string(6)}"
     # create the addon manifest to be uploaded
@@ -352,7 +352,7 @@ def test_upload_new_version_with_different_guid(base_url, session_auth):
 @pytest.mark.serial
 @pytest.mark.create_session("api_user")
 def test_upload_new_version_with_sources(base_url, session_auth):
-    """Uploads a new version for an exiting addon while also attaching additional source code"""
+    """Uploads a new version for an existing addon while also attaching additional source code"""
     manifest = {
         **payloads.minimal_manifest,
         "name": "EN-US Name edited",
