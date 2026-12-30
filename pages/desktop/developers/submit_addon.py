@@ -966,7 +966,7 @@ class ThemeWizard(Page):
 
     @property
     def browser_preview_image(self):
-        """Fetch the source of tha generated theme preview image"""
+        """Fetch the source of the generated theme preview image"""
         return self.find_element(
             *self._browser_preview_header_image_locator
         ).get_attribute("href")

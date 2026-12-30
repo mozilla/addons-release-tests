@@ -244,7 +244,7 @@ def test_stats_rating_bars_summary(selenium, base_url, variables):
     selenium.get(f"{base_url}/addon/{extension}")
     addon = Detail(selenium, base_url).wait_for_page_to_load()
     # checks that there are 5 rating bars displayed, grouped by
-    # ratings scores from 1 to 5 and tha rating counts are also
+    # ratings scores from 1 to 5 and the rating counts are also
     # present for each bar - i.e. 5 elements in each category
     assert len(addon.stats.bar_grouped_ratings) == 5
     assert len(addon.stats.rating_bars) == 5

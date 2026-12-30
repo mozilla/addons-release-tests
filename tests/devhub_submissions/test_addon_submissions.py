@@ -428,7 +428,7 @@ def test_addon_last_modified_date(selenium, base_url):
 @pytest.mark.serial
 @pytest.mark.create_session("submissions_user")
 def test_submit_mixed_addon_versions_tc_id_c14981(selenium, base_url, variables, wait):
-    """Uploads an unlisted version to an exiting listed addon"""
+    """Uploads an unlisted version to an existing listed addon"""
     page = DevHubHome(selenium, base_url).open().wait_for_page_to_load()
     my_addons = page.click_my_addons_header_link()
     # open the edit page of the latest listed add-on submitted
@@ -467,7 +467,7 @@ def test_verify_new_unlisted_version_autoapproval_tc_id_C4372(selenium, base_url
     # to obtain the current version number, we make an API request that returns the value
     auth = selenium.get_cookie("sessionid")["value"]
     version_string = api_helpers.get_addon_version_string(base_url, addon, auth)
-    # create a new addon version with the incremented versio number
+    # create a new addon version with the incremented version number
     manifest = {
         "manifest_version": 2,
         "theme": {"frame": "#083af0", "tab_background_text": "#ffffff"},
